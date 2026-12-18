@@ -119,10 +119,20 @@ http://localhost:8090/
 
 ## Author
 
-**Naquibzilanikhan**
+Naquibzilanikhan
 
 GitHub: https://github.com/Naquibzilanikhan
 
----
 
-*Built using Java, Spring Boot, PostgreSQL, and modern web technologies.*
+
+Built using Java, Spring Boot, PostgreSQL, and modern web technologies.
+## Application Screenshots
+
+### Dashboard
+![JobTracker Dashboard](screenshots/dashboard.webp)
+
+### Login Page
+![Login Page](screenshots/login.webp)
+
+### Registration Page
+![Registration Page](screenshots/register.webp)
