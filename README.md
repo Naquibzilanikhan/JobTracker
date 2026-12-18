@@ -136,3 +136,36 @@ Built using Java, Spring Boot, PostgreSQL, and modern web technologies.
 
 ### Registration Page
 ![Registration Page](screenshots/register.webp)
+
+
+## System Architecture
+
+The following diagram illustrates the overall architecture of JobTracker.
+
+
+flowchart TD
+    A["User / Web Browser"] --> B["Frontend: HTML, CSS, JavaScript, Chart.js"]
+
+    B --> C["Spring Boot REST API"]
+
+    C --> D["Spring Security + JWT Authentication"]
+    D --> E["Controllers"]
+    E --> F["Service Layer"]
+    F --> G["Spring Data JPA / Hibernate"]
+    G --> H[("PostgreSQL Database")]
+
+    I["Scheduled Email Reminder"] --> F
+    F --> J["Email Service"]
+    J --> K["Gmail SMTP Server"]
+```
+
+### Architecture Components
+
+- Frontend: Displays the dashboard, charts, login, registration, and application records.
+- REST API: Handles communication between frontend and backend.
+- Spring Security + JWT: Protects authenticated API endpoints.
+- Controller Layer:Handles incoming HTTP requests.
+- Service Layer: Contains application business logic.
+- Repository Layer: Accesses database records through Spring Data JPA.
+- PostgreSQL: Stores user accounts, job applications, and email notification history.
+- Email Scheduler: Checks follow-up dates and sends reminder emails through Gmail SMTP.
