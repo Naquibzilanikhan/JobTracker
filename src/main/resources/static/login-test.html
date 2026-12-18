@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Job Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #172554, #2563eb);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 75px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 9px;
+            border: none;
+            background: transparent;
+            color: #2563eb;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .login-btn, .action-btn {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .login-btn:hover, .action-btn:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #result {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 22px;
+            color: #64748b;
+        }
+
+        .register-link a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #logoutButton {
+            background: #dc2626;
+        }
+
+        #logoutButton:hover {
+            background: #b91c1c;
+        }
+
+        #dashboardButton {
+            background: #16a34a;
+        }
+
+        #dashboardButton:hover {
+            background: #15803d;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Welcome Back!</h2>
+
+    <p class="subtitle">
+        Login to manage your job applications.
+    </p>
+
+    <form id="loginForm">
+
+        <label for="email">Email Address</label>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required>
+
+        <label for="password">Password</label>
+
+        <div class="password-container">
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required>
+
+            <button
+                type="button"
+                class="toggle-password"
+                onclick="togglePassword()">
+                Show
+            </button>
+
+        </div>
+
+        <button type="submit" class="login-btn" id="loginButton">
+            Login
+        </button>
+
+    </form>
+
+    <h3 id="result"></h3>
+
+    <button
+        id="dashboardButton"
+        class="action-btn"
+        style="display:none;">
+        Open Dashboard
+    </button>
+
+    <button
+        id="logoutButton"
+        class="action-btn"
+        style="display:none;">
+        Logout
+    </button>
+
+    <p class="register-link" id="registerLink">
+        Don't have an account?
+        <a href="/register-test.html">Create Account</a>
+    </p>
+
+</div>
+
+<script>
+
+    const result = document.getElementById("result");
+
+    const logoutButton = document.getElementById("logoutButton");
+
+    const dashboardButton =
+        document.getElementById("dashboardButton");
+
+    const loginForm = document.getElementById("loginForm");
+
+    const loginButton = document.getElementById("loginButton");
+
+    function togglePassword() {
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const toggleButton =
+            document.querySelector(".toggle-password");
+
+        if (passwordInput.type === "password") {
+
+            passwordInput.type = "text";
+            toggleButton.innerText = "Hide";
+
+        } else {
+
+            passwordInput.type = "password";
+            toggleButton.innerText = "Show";
+
+        }
+    }
+
+    // Login user
+
+    loginForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const loginData = {
+
+            email: document.getElementById("email").value.trim(),
+
+            password: document.getElementById("password").value
+
+        };
+
+        try {
+
+            loginButton.disabled = true;
+            loginButton.innerText = "Logging in...";
+
+            result.style.color = "red";
+            result.innerText = "";
+
+            const response = await fetch("/api/auth/login", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(loginData)
+
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.token) {
+
+                sessionStorage.setItem("jwtToken", data.token);
+
+                sessionStorage.setItem("userName", data.name);
+
+                sessionStorage.setItem("userEmail", data.email);
+
+                result.style.color = "green";
+
+                result.innerText =
+                    "Login successful! Welcome, " + data.name;
+
+                loginForm.style.display = "none";
+
+                document.getElementById("registerLink").style.display =
+                    "none";
+
+                dashboardButton.style.display = "block";
+
+                logoutButton.style.display = "block";
+
+            } else {
+
+                result.style.color = "red";
+
+                result.innerText =
+                    data.message || "Invalid email or password.";
+
+            }
+
+        } catch (error) {
+
+            result.style.color = "red";
+
+            result.innerText =
+                "Something went wrong: " + error.message;
+
+        } finally {
+
+            loginButton.disabled = false;
+            loginButton.innerText = "Login";
+
+        }
+
+    });
+
+    // Logout user
+
+    logoutButton.addEventListener("click", async function() {
+
+        try {
+
+            await fetch("/api/auth/logout", {
+
+                method: "POST",
+
+                headers: {
+
+                    "Authorization": "Bearer " +
+                        sessionStorage.getItem("jwtToken")
+
+                }
+
+            });
+
+        } catch (error) {
+
+            console.error("Logout request failed:", error);
+
+        } finally {
+
+            sessionStorage.removeItem("jwtToken");
+
+            sessionStorage.removeItem("userName");
+
+            sessionStorage.removeItem("userEmail");
+
+            window.location.href = "/login-test.html";
+
+        }
+
+    });
+
+    // Open dashboard
+
+    dashboardButton.addEventListener("click", function() {
+
+        window.location.href = "/";
+
+    });
+
+</script>
+
+</body>
+</html>
