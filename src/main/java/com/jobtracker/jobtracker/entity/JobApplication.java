@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class JobApplication {
@@ -22,16 +23,23 @@ public class JobApplication {
     private Long id;
 
     @NotBlank(message = "Company name is required")
+    @Size(max = 100, message = "Company name cannot exceed 100 characters")
     private String companyName;
 
+    @NotBlank(message = "Job title is required")
+    @Size(max = 100, message = "Job title cannot exceed 100 characters")
     private String jobTitle;
 
+    @Size(max = 150, message = "Location cannot exceed 150 characters")
     private String location;
 
     private LocalDate appliedDate;
 
+    @NotBlank(message = "Application status is required")
+    @Size(max = 30, message = "Status cannot exceed 30 characters")
     private String status;
 
+    @Size(max = 1000, message = "Notes cannot exceed 1000 characters")
     private String notes;
 
     private LocalDate followUpDate;

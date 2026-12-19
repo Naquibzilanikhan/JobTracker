@@ -10,6 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.jobtracker.jobtracker.dto.DashboardSummary;
 import com.jobtracker.jobtracker.entity.JobApplication;
 import com.jobtracker.jobtracker.entity.User;
+import com.jobtracker.jobtracker.exception.ResourceNotFoundException;
 import com.jobtracker.jobtracker.repository.JobApplicationRepository;
 import com.jobtracker.jobtracker.repository.UserRepository;
 
@@ -40,8 +41,7 @@ public class JobApplicationService {
     private JobApplication getUserApplication(Long id, String email) {
 
         return repository.findByIdAndUser_Email(id, email)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Job application not found"));
     }
 
@@ -83,20 +83,16 @@ public class JobApplicationService {
     public long getCountByStatus(String status, String email) {
 
         return repository
-                .countByUser_EmailAndStatusIgnoreCase(email, status);
+                .countByUser_EmailAndStatusIgnoreCase(status, email);
     }
 
     // Get dashboard summary for the logged-in user
     public DashboardSummary getDashboardSummary(String email) {
 
         long total = repository.countByUser_Email(email);
-
         long applied = getCountByStatus("Applied", email);
-
         long interview = getCountByStatus("Interview", email);
-
         long selected = getCountByStatus("Selected", email);
-
         long rejected = getCountByStatus("Rejected", email);
 
         return new DashboardSummary(
@@ -115,11 +111,13 @@ public class JobApplicationService {
 
         repository.delete(application);
     }
- // Get one application belonging to the logged-in user
+
+    // Get one application belonging to the logged-in user
     public JobApplication getApplicationById(Long id, String email) {
 
         return getUserApplication(id, email);
     }
+
     // Update an application only if it belongs to the logged-in user
     public JobApplication updateApplication(
             Long id,
